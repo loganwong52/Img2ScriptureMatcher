@@ -1,0 +1,49 @@
+Image to Scripture Matcher PROJECT OUTLINE
+
+Image-to-Scripture Semantic Search Engine
+Multimodal Semantic Matching System
+
+Image-to-Scripture matcher.
+
+Upload an image, and it'll find relevant bible verses that matches what's in the image.
+
+Website
+
+User uploads an image.
+
+1st AI analyzes image.
+Describe it in text.
+Turn this text into a high dimensional vector.
+
+2nd AI turns bible verses into high dimensional vectors
+stores them in vector databases?
+
+
+find similar vectors in the database that match the image encoding.
+
+
+3rd AI is a Qwen LLM that can display it in human readable text formatted nicely.
+
+
+I think this involves RAG. Implementing a RAG pipeline, rather than using an existing RAG framework.
+
+Retrieval: Convert the uploaded image into an embedding, then retrieve semantically similar Bible verse embeddings from your vector database.
+
+Augmentation: Provide the retrieved Bible verses as context to Qwen.
+
+Generation: Qwen generates a human-readable response based on the retrieved verses.
+_________________________________________
+Django backend + React frontend
+
+React
+- image uploads
+- ui
+
+Django
+- image processing
+- ai model orchestration
+- embedding generation
+- vector database queries
+- qwen llm integration
+
+
