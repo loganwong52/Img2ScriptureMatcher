@@ -10,6 +10,7 @@ import EffectDemo from './components/EffectDemo'
 import CounterButton from './components/CounterButton'
 import IfDemo from './components/IfDemo'
 import ListDemo from './components/ListDemo'
+import ObjectDemo from './components/ObjectDemo'
 
 function App() {
   const [message, setMessage] = useState('loading...')
@@ -36,6 +37,8 @@ function App() {
       <IfDemo />
 
       <ListDemo />
+
+      <ObjectDemo />
 
     </div>
   )
