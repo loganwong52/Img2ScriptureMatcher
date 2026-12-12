@@ -20,9 +20,7 @@ function EffectDemo() {
     return (
         <div>
             <h1>useEffect exercise</h1>
-            {/* <button onClick={onIncrement}>
-                Count is {count}
-            </button> */}
+
             <CounterButton count={effectDemoCount} onIncrement={() => setEffectDemoCount((count) => count + 1)} />
         </div>
 

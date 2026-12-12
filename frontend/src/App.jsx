@@ -8,6 +8,7 @@ import './App.css'
 
 import EffectDemo from './components/EffectDemo'
 import CounterButton from './components/CounterButton'
+import IfDemo from './components/IfDemo'
 
 function App() {
   const [message, setMessage] = useState('loading...')
@@ -30,6 +31,8 @@ function App() {
       <CounterButton count={count} onIncrement={() => setCount((count) => count + 1)} />
 
       <EffectDemo />
+
+      <IfDemo />
 
     </div>
   )
