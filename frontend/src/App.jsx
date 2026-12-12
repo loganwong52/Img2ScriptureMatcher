@@ -24,6 +24,23 @@ function App() {
       .catch(err => setError(err.message))
   }, [])
 
+  useEffect(() => {
+    // create an variable named load
+    // set its value to be an async arrow function
+    const load = async () => {
+      try {
+        const res = await axios.get('http://127.0.0.1:8000/api/ping/')
+        setMessage(res.data.message)
+
+      } catch (err) {
+        setError(err.message)
+      }
+    }
+
+    // call load now immediately after creating it
+    load()
+  }, [])    // this useEffects only runs once on mount
+
   return (
     <div style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
       <h1>Ping test</h1>
