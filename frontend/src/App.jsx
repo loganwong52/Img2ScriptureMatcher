@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 
+import heroImg from './assets/hero.png'
+import reactLogo from './assets/react.svg'
+import viteLogo from './assets/vite.svg'
+import './App.css'
+
 function App() {
   const [message, setMessage] = useState('loading...')
   const [error, setError] = useState(null)
+
+  const [count, setCount] = useState(0)
 
   useEffect(() => {
     axios.get('http://127.0.0.1:8000/api/ping/')
@@ -15,6 +22,15 @@ function App() {
     <div style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
       <h1>Ping test</h1>
       {error ? <p style={{ color: 'red' }}>Error: {error}</p> : <p>Response: {message}</p>}
+
+
+      <button
+        type="button"
+        className="counter"
+        onClick={() => setCount((count) => count + 1)}
+      >
+        Count is {count}
+      </button>
     </div>
   )
 }
