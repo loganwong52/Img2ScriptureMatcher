@@ -6,6 +6,8 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 
+import EffectDemo from './EffectDemo'
+
 function App() {
   const [message, setMessage] = useState('loading...')
   const [error, setError] = useState(null)
@@ -31,6 +33,9 @@ function App() {
       >
         Count is {count}
       </button>
+
+      <EffectDemo />
+
     </div>
   )
 }
