@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
 
+import CounterButton from './CounterButton'
+
 function EffectDemo() {
-    const [count, setCount] = useState(0)
+    const [effectDemoCount, setEffectDemoCount] = useState(0)
 
     useEffect(() => {
         console.log('A: runs after EVERY render')
@@ -12,16 +14,18 @@ function EffectDemo() {
     }, [])
 
     useEffect(() => {
-        console.log('C: runs when count changs. count = ', count)
-    }, [count])
+        console.log('C: runs when count changes. count = ', effectDemoCount)
+    }, [effectDemoCount])
 
     return (
         <div>
             <h1>useEffect exercise</h1>
-            <button onClick={() => setCount(count + 1)}>
+            {/* <button onClick={onIncrement}>
                 Count is {count}
-            </button>
+            </button> */}
+            <CounterButton count={effectDemoCount} onIncrement={() => setEffectDemoCount((count) => count + 1)} />
         </div>
+
     )
 
 

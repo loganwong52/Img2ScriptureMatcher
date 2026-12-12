@@ -6,7 +6,8 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 
-import EffectDemo from './EffectDemo'
+import EffectDemo from './components/EffectDemo'
+import CounterButton from './components/CounterButton'
 
 function App() {
   const [message, setMessage] = useState('loading...')
@@ -26,13 +27,7 @@ function App() {
       {error ? <p style={{ color: 'red' }}>Error: {error}</p> : <p>Response: {message}</p>}
 
 
-      <button
-        type="button"
-        className="counter"
-        onClick={() => setCount((count) => count + 1)}
-      >
-        Count is {count}
-      </button>
+      <CounterButton count={count} onIncrement={() => setCount((count) => count + 1)} />
 
       <EffectDemo />
 
