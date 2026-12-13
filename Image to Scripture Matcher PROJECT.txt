@@ -12,8 +12,18 @@ Website
 User uploads an image.
 
 1st AI analyzes image.
-Describe it in text.
+Describe it in text. (uses a VLM I think?)
 Turn this text into a high dimensional vector.
+
+- NOTE: image -> VLM -> text -> embedding -> find similar bible verses is explainable... but maybe less accurate?
+- NOTE: apparently, it's possible to go image -> embedding -> find similar bible verses
+
+- NOTE: apparently:  image embeddings and text embeddings are only comparable if they were trained in the same shared vector space. CLIP-style models do exactly this: they train an image encoder and a text encoder so that an image of a dog and the word "dog" land near each other. 
+- So "encode the image with model A" and "encode Bible verses with model B" and now compare is indeed illogical.
+
+SO: a description-first pipeline makes sense...!
+
+
 
 2nd AI turns bible verses into high dimensional vectors
 stores them in vector databases?
@@ -45,5 +55,28 @@ Django
 - embedding generation
 - vector database queries
 - qwen llm integration
+
+_______________________________________
+
+Phase 1: Complete Frontend
+
+TO DO: 
+the setTimeout + hardcoded results is throwaway code. 
+
+In Phase 2 you'll replace it with a real axios.post, 
+and setResults will take whatever Django returns
+so the placeholder's shape ([{reference, text, score}]) is effectively your API contract. 
+
+Keep that in mind when we design the endpoint.
+
+Your placeholder returns [{reference, text, score}] — matching scriptures with similarity scores. 
+
+But the real app has more stages (vision model → embeddings → pgvector search → Qwen interpretation). 
+
+For now, the endpoint just needs to accept an image and return something — probably the same placeholder shape, 
+
+so the frontend contract stays stable while the backend grows behind it.
+
+
 
 
