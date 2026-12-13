@@ -81,6 +81,34 @@ For now, the endpoint just needs to accept an image and return something — pro
 
 so the frontend contract stays stable while the backend grows behind it.
 
+____________________________________________
+
+Phase 2: VLM
+
+I used a MiniCPM model from Ollama.
+In takes in the User's uploaded image.
+It outputs a paragraph of text describing what's in the image.
+The quality of this description is... NOT that great.
+But I made it as deterministic as I can, the same image will always be described in the concurrent analyses.
+
+
+_____________________________________________
+Phase 3: Embedding the Bible I guess?
+
+I think I have to have a model that embeds the entire bible, and saves it in a database, or "plots" it in high dimensional space.
+
+Then, I take the text description of the image, and send it from the Minicpm model to the same model that embedded the Bible.
+
+Then... use cosine similarity to find the top X most similar Bible verses I guess.
+
+
+
+____________________________________________
+Phase 4: Present it nice and tidy to the User:
+
+Then the last step, we have another LLM that is unrelated, and it can stuff some nice sounding human understandable fluff in between the top X most similar verses.
+
+
 
 
 
