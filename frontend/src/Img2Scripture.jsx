@@ -7,6 +7,9 @@ function Img2Scripture() {
     const [previewURL, setPreviewURL] = useState(null)
     const [isDragging, setIsDragging] = useState(false)
 
+    // Analyze image
+    const [isAnalyzing, setIsAnalyzing] = useState(false)
+
     // Image deletion
     const handleRemove = () => {
         setImageFile(null)
@@ -50,6 +53,10 @@ function Img2Scripture() {
         }
     }
 
+    const analyzeImage = (e) => {
+        setIsAnalyzing(true)
+    }
+
     return (
         <div>
             <h1>Image to Scripture Matcher</h1>
@@ -91,7 +98,9 @@ function Img2Scripture() {
 
             </label>
 
-            <button disabled={!imageFile}>Submit</button>
+            <button onClick={analyzeImage} disabled={!imageFile || isAnalyzing}>
+                {isAnalyzing ? "Analyzing..." : "Analyze Image"}
+            </button>
 
             <button onClick={handleRemove} disabled={!imageFile}>Delete Image</button>
 
