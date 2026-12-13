@@ -1,49 +1,12 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
-
 import { Routes, Route, Link } from 'react-router-dom'
 
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
-import EffectDemo from './components/EffectDemo'
-import CounterButton from './components/CounterButton'
-import IfDemo from './components/IfDemo'
-import ListDemo from './components/ListDemo'
-import ObjectDemo from './components/ObjectDemo'
-
+import Home from './components/Home'
 import ItemsDemo from './ItemsDemo'
 
 function App() {
-  const [message, setMessage] = useState('loading...')
-  const [error, setError] = useState(null)
 
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    axios.get('http://127.0.0.1:8000/api/ping/')
-      .then(res => setMessage(res.data.message))
-      .catch(err => setError(err.message))
-  }, [])
-
-  useEffect(() => {
-    // create an variable named load
-    // set its value to be an async arrow function
-    const load = async () => {
-      try {
-        const res = await axios.get('http://127.0.0.1:8000/api/ping/')
-        setMessage(res.data.message)
-
-      } catch (err) {
-        setError(err.message)
-      }
-    }
-
-    // call load now immediately after creating it
-    load()
-  }, [])    // this useEffects only runs once on mount
 
   return (
     <div style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
@@ -52,24 +15,8 @@ function App() {
         <Link to="/items">Items</Link>
       </nav>
 
-
       <Routes>
-        <Route path='/' element={
-          <>
-            <h1>Ping test</h1>
-            {error ? <p style={{ color: 'red' }}>Error: {error}</p> : <p>Response: {message}</p>}
-
-            <CounterButton count={count} onIncrement={() => setCount((count) => count + 1)} />
-
-            <EffectDemo />
-
-            <IfDemo />
-
-            <ListDemo />
-
-            <ObjectDemo />
-          </>
-        } />
+        <Route path='/' element={<Home />} />
 
         <Route path="/items" element={<ItemsDemo />} />
       </Routes>
