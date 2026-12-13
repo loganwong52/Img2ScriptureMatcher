@@ -14,6 +14,7 @@ function Img2Scripture() {
     // Image deletion
     const handleRemove = () => {
         setImageFile(null)
+        setResults(null)
     }
 
     const handleFileChange = (e) => {
@@ -37,7 +38,7 @@ function Img2Scripture() {
     // allow drag and drop images
     const handleDragOver = (e) => {
         e.preventDefault()
-        setIsDragging(true)
+        if (!isAnalyzing) setIsDragging(true)
     }
 
     const handleDragLeave = (e) => {
@@ -47,6 +48,9 @@ function Img2Scripture() {
 
     const handleDrop = (e) => {
         e.preventDefault()
+        if (isAnalyzing) {
+            return
+        }
         setIsDragging(false)
         const dropped = e.dataTransfer.files[0]
         if (dropped && dropped.type.startsWith('image/')) {
@@ -85,8 +89,10 @@ function Img2Scripture() {
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
+                onClick={(e) => { if (isAnalyzing) e.preventDefault() }}
 
                 style={{
+                    position: 'relative',
                     display: 'block',
                     border: isDragging ? '2px dashed #4a90d9' : '2px dashed #999',
                     background: isDragging ? '#eef5ff' : 'transparent',
@@ -94,7 +100,8 @@ function Img2Scripture() {
                     padding: '3rem',
                     textAlign: 'center',
                     color: '#666',
-                    cursor: 'pointer',
+                    cursor: isAnalyzing ? 'not-allowed' : 'pointer',
+
                 }}
             >
 
@@ -115,13 +122,31 @@ function Img2Scripture() {
                     />
                 }
 
+                {isAnalyzing && (
+                    <div
+                        style={{
+                            position: 'absolute',
+                            inset: 0,
+                            background: 'rgba(255, 255, 255, 0.7)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '8px',
+                            fontWeight: 'bold',
+                            color: '#333',
+                        }}
+                    >
+                        Analyzing...
+                    </div>
+                )}
+
             </label>
 
             <button onClick={analyzeImage} disabled={!imageFile || isAnalyzing}>
                 {isAnalyzing ? "Analyzing..." : "Analyze Image"}
             </button>
 
-            <button onClick={handleRemove} disabled={!imageFile}>Delete Image</button>
+            <button onClick={handleRemove} disabled={!imageFile || isAnalyzing}>Delete Image</button>
 
 
 
