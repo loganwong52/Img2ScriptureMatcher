@@ -4,6 +4,7 @@ import axios from 'axios'
 function Img2Scripture() {
     const [imageFile, setImageFile] = useState(null)
     const [previewURL, setPreviewURL] = useState(null)
+    const [isDragging, setIsDragging] = useState(false)
 
     const handleFileChange = (e) => {
         setImageFile(e.target.files[0])
@@ -23,15 +24,40 @@ function Img2Scripture() {
         return () => URL.revokeObjectURL(url)
     }, [imageFile])
 
+    // allow drag and drop images
+    const handleDragOver = (e) => {
+        e.preventDefault()
+        setIsDragging(true)
+    }
+
+    const handleDragLeave = (e) => {
+        e.preventDefault()
+        setIsDragging(false)
+    }
+
+    const handleDrop = (e) => {
+        e.preventDefault()
+        setIsDragging(false)
+        const dropped = e.dataTransfer.files[0]
+        if (dropped && dropped.type.startsWith('image/')) {
+            setImageFile(dropped)
+        }
+    }
+
     return (
         <div>
             <h1>Image to Scripture Matcher</h1>
-            <p>Upload an image to find matching scripture</p>
+            <p>Click below to upload an image, or drag and drop an image, to find matching scripture</p>
 
             <label
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+
                 style={{
                     display: 'block',
-                    border: '2px dashed #999',
+                    border: isDragging ? '2px dashed #4a90d9' : '2px dashed #999',
+                    background: isDragging ? '#eef5ff' : 'transparent',
                     borderRadius: '8px',
                     padding: '3rem',
                     textAlign: 'center',
@@ -40,7 +66,7 @@ function Img2Scripture() {
                 }}
             >
 
-                {imageFile ? imageFile.name : 'Click to upload an image'}
+                {imageFile ? <p>Selected: {imageFile.name}</p> : 'Click to upload an image'}
                 <input
                     type="file"
                     accept="image/*"
@@ -49,7 +75,6 @@ function Img2Scripture() {
                 />
 
                 {/* Once an image's been uploaded, display it & its name */}
-                {imageFile && <p>Selected: {imageFile.name}</p>}
                 {previewURL &&
                     <img
                         src={previewURL}
@@ -60,6 +85,9 @@ function Img2Scripture() {
 
             </label>
 
+            <button>Submit</button>
+
+            <button>Delete Image</button>
 
 
 
