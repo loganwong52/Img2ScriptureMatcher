@@ -2,9 +2,15 @@ import { useState, useEffect } from 'react'
 import axios from 'axios'
 
 function Img2Scripture() {
+    // Image uploading
     const [imageFile, setImageFile] = useState(null)
     const [previewURL, setPreviewURL] = useState(null)
     const [isDragging, setIsDragging] = useState(false)
+
+    // Image deletion
+    const handleRemove = () => {
+        setImageFile(null)
+    }
 
     const handleFileChange = (e) => {
         setImageFile(e.target.files[0])
@@ -78,16 +84,16 @@ function Img2Scripture() {
                 {previewURL &&
                     <img
                         src={previewURL}
-                        alt={`Preview of ${imageFile.name}`}
+                        alt={`Preview of ${imageFile?.name ?? 'image'}`}
                         style={{ maxWidth: '300px', marginTop: '1rem', borderRadius: '8px' }}
                     />
                 }
 
             </label>
 
-            <button>Submit</button>
+            <button disabled={!imageFile}>Submit</button>
 
-            <button>Delete Image</button>
+            <button onClick={handleRemove} disabled={!imageFile}>Delete Image</button>
 
 
 
