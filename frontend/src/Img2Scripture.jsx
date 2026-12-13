@@ -54,16 +54,26 @@ function Img2Scripture() {
         }
     }
 
-    const analyzeImage = (e) => {
-        setIsAnalyzing(true)
+    const analyzeImage = async (e) => {
+        if (!imageFile) {
+            return
+        }
 
-        setTimeout(() => {
-            setResults([
-                { reference: 'Psalm 23:1', text: 'The LORD is my shepherd; I shall not want.', score: 0.92 },
-                { reference: 'John 10:11', text: 'I am the good shepherd...', score: 0.85 },
-            ])
+        setIsAnalyzing(true)
+        setResults(null)
+
+        const formData = new FormData()
+        formData.append('image', imageFile)
+
+        try {
+            const res = await axios.post('http://127.0.0.1:8000/api/describe/', formData)
+            setResults(res.data.description)
+
+        } catch (err) {
+            setResults(`Error: ${err.message}`)
+        } finally {
             setIsAnalyzing(false)
-        }, 1500)
+        }
     }
 
     return (
@@ -125,7 +135,7 @@ function Img2Scripture() {
                     textAlign: 'center',
                 }}
             >
-                {isAnalyzing
+                {/* {isAnalyzing
                     ? 'Analyzing image...'
                     : results
                         ? results.map(r => (
@@ -134,7 +144,12 @@ function Img2Scripture() {
                                 <p>{r.text}</p>
                             </div>
                         ))
-                        : 'Matching scriptures will appear here'}
+                        : 'Matching scriptures will appear here'} */}
+                {isAnalyzing
+                    ? 'Analyzing image...'
+                    : results
+                        ? <p style={{ textAlign: 'left', color: '#ddd' }}>{results}</p>
+                        : 'Text Description & Matching scriptures will appear here'}
             </div>
 
         </div >
