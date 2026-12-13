@@ -13,6 +13,9 @@ User uploads an image.
 
 1st AI analyzes image.
 Describe it in text. (uses a VLM I think?)
+- NOTE: there is a possibility of it describing the image incorrectly...
+- NOTE: I set temperature = 0 and seed = 316 to make it more deterministic, otherwise there is a lot of randomness
+
 Turn this text into a high dimensional vector.
 
 - NOTE: image -> VLM -> text -> embedding -> find similar bible verses is explainable... but maybe less accurate?

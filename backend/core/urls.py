@@ -5,5 +5,7 @@ urlpatterns = [
     path('ping/', views.ping, name='ping'),
 
     path('items/', views.items_list, name='items-list'),
-    path('items/<int:pk>/', views.item_detail, name='item-detail')
+    path('items/<int:pk>/', views.item_detail, name='item-detail'),
+
+    path('describe/', views.describe_image, name='describe-image'),
 ]

@@ -1,11 +1,65 @@
 from django.shortcuts import render
 
 # Create your views here.
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, parser_classes
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from rest_framework import status
 
+import base64
+import requests
+
+OLLAMA_URL = "http://localhost:11434/api/chat"
+MODEL = "richardyoung/minicpm-v-4.6"
+
+@api_view(['POST'])
+@parser_classes([MultiPartParser])
+def describe_image(request):
+    image = request.FILES.get('image')
+    if not image:
+        return Response({'error': 'No image provided'}, status=400)
+
+    # check it's actually an image
+    if not image.content_type.startswith('image/'):
+        return Response({'error': 'File must be an image'}, status=400)
+
+    # Encode to base64 b/c Ollama REST API expects this!
+    img_b64 = base64.b64encode(image.read()).decode('utf-8')
+
+    json_dict = {
+        'model': MODEL,
+        'messages':[{
+            'role': 'user',
+            'content': 'Describe this image in detail.',
+            'images': [img_b64]
+        }],
+        'stream': False,
+
+        # The following will make it more deterministic
+        'options': {
+            'temperature': 0,
+            'seed': 316,
+        },
+    }
+
+    try:
+        res = requests.post(OLLAMA_URL, json=json_dict, timeout=300)  # time out after 5 minutes
+        res.raise_for_status()
+        data = res.json()
+        description = data['message']['content']
+
+        return Response({'description': description})
+
+    except requests.exceptions.ConnectionError:
+        return Response({'error': 'Ollama is not running'}, status=503)
+    except requests.exceptions.Timeout:
+        return Response({'error': 'Ollama timed out'}, status=504)
+    except Exception as e:
+        return Response({'error': str(e)}, status=500)
+
+
+    
 
 @api_view(['GET'])
 def ping(request):
