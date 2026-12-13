@@ -9,6 +9,7 @@ function Img2Scripture() {
 
     // Analyze image
     const [isAnalyzing, setIsAnalyzing] = useState(false)
+    const [results, setResults] = useState(null)
 
     // Image deletion
     const handleRemove = () => {
@@ -55,6 +56,14 @@ function Img2Scripture() {
 
     const analyzeImage = (e) => {
         setIsAnalyzing(true)
+
+        setTimeout(() => {
+            setResults([
+                { reference: 'Psalm 23:1', text: 'The LORD is my shepherd; I shall not want.', score: 0.92 },
+                { reference: 'John 10:11', text: 'I am the good shepherd...', score: 0.85 },
+            ])
+            setIsAnalyzing(false)
+        }, 1500)
     }
 
     return (
@@ -116,7 +125,16 @@ function Img2Scripture() {
                     textAlign: 'center',
                 }}
             >
-                Matching scriptures will appear here
+                {isAnalyzing
+                    ? 'Analyzing image...'
+                    : results
+                        ? results.map(r => (
+                            <div key={r.reference} style={{ textAlign: 'left', marginBottom: '1rem' }}>
+                                <strong>{r.reference}</strong>
+                                <p>{r.text}</p>
+                            </div>
+                        ))
+                        : 'Matching scriptures will appear here'}
             </div>
 
         </div >
