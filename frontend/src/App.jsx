@@ -4,6 +4,7 @@ import './App.css'
 
 import Home from './components/Home'
 import ItemsDemo from './ItemsDemo'
+import Img2Scripture from './Img2Scripture'
 
 function App() {
 
@@ -16,9 +17,11 @@ function App() {
       </nav>
 
       <Routes>
-        <Route path='/' element={<Home />} />
+        {/* <Route path='/' element={<Home />} /> */}
 
-        <Route path="/items" element={<ItemsDemo />} />
+        {/* <Route path="/items" element={<ItemsDemo />} /> */}
+
+        <Route path="/" element={<Img2Scripture />} />
       </Routes>
 
 
