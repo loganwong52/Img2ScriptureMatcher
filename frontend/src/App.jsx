@@ -12,6 +12,8 @@ import IfDemo from './components/IfDemo'
 import ListDemo from './components/ListDemo'
 import ObjectDemo from './components/ObjectDemo'
 
+import ItemsDemo from './ItemsDemo'
+
 function App() {
   const [message, setMessage] = useState('loading...')
   const [error, setError] = useState(null)
@@ -56,6 +58,8 @@ function App() {
       <ListDemo />
 
       <ObjectDemo />
+
+      <ItemsDemo />
 
     </div>
   )
