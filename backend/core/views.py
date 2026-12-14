@@ -183,12 +183,11 @@ def communicate_verses(request):
 
     verses_text = ''
     for v in verses:
-        verses_text.join(
-            f"{v['book']} {v['chapter']}:{v['verse']} — {v['text']}\n"
-        )
+        verses_text += f"{v['book']} {v['chapter']}:{v['verse']} — {v['text']}\n"
+
 
     initial_prompt = f"""
-        You are a Bible study assistant. Your task is to identify and explain meaningful connections between a user's uploaded image and five Bible verses retrieved through semantic similarity.
+        You are a Bible study assistant. Your task is to explain meaningful connections between a user's uploaded image and five Bible verses retrieved through semantic similarity.
 
         You will receive an image description and five Bible verses.
 
@@ -199,14 +198,15 @@ def communicate_verses(request):
         {verses_text}
 
         For each verse:
-        - Display its biblical reference and full text.
         - Explain how it relates to the image.
         - Identify any relevant symbolic, thematic, or conceptual connections.
 
-        Present the five verses in order, using clear headings and readable formatting.
+        Present the five verses IN ORDER, using bold, clear headings and readable formatting.
+
+        DO NOT rearrange the order of the verses.
 
         Guidelines:
-        - Only use the provided verses. Never invent or modify biblical quotations or references.
+        - ONLY use the provided verses. Never invent or modify biblical quotations or references.
         - Be thoughtful and insightful when identifying connections.
         - Distinguish between direct connections and symbolic interpretations.
         - Do not force connections where relevance is weak.
@@ -214,14 +214,24 @@ def communicate_verses(request):
         - Do not interpret similarity rankings as measures of spiritual significance.
         - Avoid presenting subjective interpretations as definitive biblical teachings.
 
-        Write a warm, respectful response (2-4 short paragraphs) connecting the image description to these verses. Refer to verses by their reference (e.g. "Isaiah 40:11") — do not repeat the full verse text, as it will be displayed separately. Distinguish direct connections from symbolic ones. Do not force weak connections. Do not claim a verse was written about this image.
 
-        Use a warm, thoughtful, respectful, and accessible tone. Your goal is to help users discover connections between everyday imagery and biblical Scripture. Respond in plain prose. No markdown, no headings, no verse quotations.
+        Use a warm, thoughtful, respectful, and accessible tone.    
+        Write five short paragraphs connecting the image description to these verses. Refer to verses by their reference (e.g. "Isaiah 40:11") — do not repeat the full verse text, as it will be displayed separately. Distinguish direct connections from symbolic ones. Do not force weak connections. Do not claim a verse was written about this image.
+       
+        Format each paragraph as:
+        **Reference**
+        Explanation paragraph.
+        
+        Put the bold reference on its own line, followed by a blank line, then the paragraph, then another blank line so that there is space above the next bold heading. Repeat for all five verses, in order.
+
+        Your goal is to help users discover connections between everyday imagery and biblical Scripture. Respond in plain prose.
     """
 
     try:
         res = ollama.chat(model=COMMUNICATION_MODEL, messages=[{'role': 'user', 'content': initial_prompt}])
         
+        # print('RAW:', repr(res['message']['content']))
+
         return Response({'interpretation': res['message']['content']})
     except Exception as e:
         return Response({'error': str(e)}, status=500)

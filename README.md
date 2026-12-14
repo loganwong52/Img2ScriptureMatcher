@@ -16,11 +16,11 @@ Upload an image, and it'll find relevant bible verses that matches what's in the
 
 6. There's a dropdown menu with some popular Bible translation, and using the GetBible API, it sends the translation I want, verse, chapter, and verse number to swap out the WEB version for a different version.
 
+7. Incorporate a third LLM (llama 3.2:3b) to present the top K most similar Bible verses to the User in a human readable friendly manner (short paragraphs, 1 per verse).
+
 
 ## TO DO:
-1. Incorporate one final LLM (a 3rd model if anyone is counting) to present the top K most simliar Bible verses to the User in a human readable friendly manner, other than simply listing the 5 Bible verses raw.
-
-2. MOONSHOT IDEA: Functionality to give the User a template where the Bible verse is transposed on top the image, so now the User can edit the text on top of the image like one would in Canva.
+1. MOONSHOT IDEA: Functionality to give the User a template where the Bible verse is transposed on top the image, so now the User can edit the text on top of the image like one would in Canva.
 
 ## Problems:
 1. The image description could be inaccurate. 
@@ -34,3 +34,5 @@ Upload an image, and it'll find relevant bible verses that matches what's in the
 4. I'd prefer to embed the ESV or NASB translation rather than the WEB translation, but I can't(?) due to copyright.
 
 5. Embedding verses might not be the best since some verses only half a sentence. Maybe it would be better to embed chunks of verses, so a sliding window approach. Or maybe it would be better to embed 1 sentence, not 1 verse. HOWEVER, bc I'm lazy, and I'm assuming Users are smart, they can be recommended 1 verse, and then they themselves can go into the Bible and read a few verses before & after that verse.
+
+6. The short paragraphs from the third LLM could hallucinate stuff.

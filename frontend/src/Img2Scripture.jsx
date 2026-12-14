@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import ReactMarkdown from 'react-markdown'
 
 const K_VALUE = 5
 
@@ -152,6 +153,7 @@ function Img2Scripture() {
         setInterpretation(null)
 
         try {
+            console.log('sending verses:', verses)
             const res = await axios.post('http://127.0.0.1:8000/api/communicate-verses/', {
                 description: imageDescription,
                 verses: verses,
@@ -307,9 +309,9 @@ function Img2Scripture() {
             <h2>What does this mean?</h2>
             <button
                 onClick={communicateVerses}
-                disabled={!verses || isInterpreting || !!interpretation}
+                disabled={!verses || isInterpreting} //|| !!interpretation}
             >
-                {isInterpreting ? 'Explaining...' : 'Understand Verses'}
+                {isInterpreting ? 'Generating explanation...' : 'Understand Verses'}
             </button>
             <div
                 style={{
@@ -320,11 +322,17 @@ function Img2Scripture() {
                     textAlign: 'center',
                 }}
             >
-                {!interpretation && <p>LLM generated explanation will go appear here</p>}
+                {isInterpreting && <p>Loading explanation...</p>}
+
+                {!isInterpreting && !interpretation && <p>LLM generated explanation will appear here</p>}
 
                 {interpretation && (
-                    <div style={{ textAlign: 'left', color: '#ddd', marginTop: '1rem' }}>
-                        <p style={{ whiteSpace: 'pre-wrap' }}>{interpretation}</p>
+                    <div style={{ textAlign: 'left', color: '#ddd', marginTop: '1rem', lineHeight: '1.6' }}>
+                        <ReactMarkdown
+                            components={{
+                                p: ({ children }) => <p style={{ margin: '0.75rem 0' }}>{children}</p>,
+                            }}
+                        >{interpretation}</ReactMarkdown>
                     </div>
                 )}
             </div>
