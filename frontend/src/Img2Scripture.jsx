@@ -21,6 +21,10 @@ function Img2Scripture() {
     const [translation, setTranslation] = useState('web')
     const [swappedVerses, setSwappedVerses] = useState(null)
 
+    // For Communication Model to tell user about the similar verses
+    const [interpretation, setInterpretation] = useState(null)
+    const [isInterpreting, setIsInterpreting] = useState(false)
+
     // Image deletion
     const handleRemove = () => {
         setImageFile(null)
@@ -141,6 +145,24 @@ function Img2Scripture() {
     }
 
     const displayVerses = swappedVerses || verses
+
+    const communicateVerses = async () => {
+        if (!imageDescription || !verses) return
+        setIsInterpreting(true)
+        setInterpretation(null)
+
+        try {
+            const res = await axios.post('http://127.0.0.1:8000/api/communicate-verses/', {
+                description: imageDescription,
+                verses: verses,
+            })
+            setInterpretation(res.data.interpretation)
+        } catch (err) {
+            setInterpretation(`Error: ${err.message}`)
+        } finally {
+            setIsInterpreting(false)
+        }
+    }
 
     return (
         <div>
@@ -280,6 +302,33 @@ function Img2Scripture() {
                     </div>
                 )}
             </div>
+
+
+            <h2>What does this mean?</h2>
+            <button
+                onClick={communicateVerses}
+                disabled={!verses || isInterpreting || !!interpretation}
+            >
+                {isInterpreting ? 'Explaining...' : 'Understand Verses'}
+            </button>
+            <div
+                style={{
+                    border: '1px solid #ddd',
+                    borderRadius: '8px',
+                    padding: '2rem',
+                    color: '#999',
+                    textAlign: 'center',
+                }}
+            >
+                {!interpretation && <p>LLM generated explanation will go appear here</p>}
+
+                {interpretation && (
+                    <div style={{ textAlign: 'left', color: '#ddd', marginTop: '1rem' }}>
+                        <p style={{ whiteSpace: 'pre-wrap' }}>{interpretation}</p>
+                    </div>
+                )}
+            </div>
+
         </div >
     )
 
