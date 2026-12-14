@@ -38,6 +38,13 @@ find similar vectors in the database that match the image encoding.
 
 3rd AI is a Qwen LLM that can display it in human readable text formatted nicely.
 
+- NOTE: Users can upload inappropriate images, and then, the Bible verses that are found might or might not actually be relevant in our opinion.
+
+- Categories: nudity, violence, gore, politics, racism, inappropriate text in image
+- For example, a Nazi flag is uploaded, and a verse containing "Jesus Christ" is returned as related.
+
+- NOTE: There seems to be the same handful of Bible verses that show up... a few verses are strongly similar to lots of things for some reason.
+
 
 I think this involves RAG. Implementing a RAG pipeline, rather than using an existing RAG framework.
 

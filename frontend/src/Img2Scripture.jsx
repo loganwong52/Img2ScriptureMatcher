@@ -26,6 +26,8 @@ function Img2Scripture() {
 
     const handleFileChange = (e) => {
         setImageFile(e.target.files[0])
+        setImageDescription(null)
+        setVerses(null)
     }
 
     useEffect(() => {
@@ -62,6 +64,8 @@ function Img2Scripture() {
         const dropped = e.dataTransfer.files[0]
         if (dropped && dropped.type.startsWith('image/')) {
             setImageFile(dropped)
+            setImageDescription(null)
+            setVerses(null)
         }
     }
 
@@ -72,6 +76,7 @@ function Img2Scripture() {
 
         setIsDescribing(true)
         setImageDescription(null)
+        setVerses(null)
 
         const formData = new FormData()
         formData.append('image', imageFile)
