@@ -10,10 +10,11 @@ function Img2Scripture() {
     const [isDragging, setIsDragging] = useState(false)
 
     // Analyze image
-    const [isAnalyzing, setIsAnalyzing] = useState(false)
+    const [isDescribing, setIsDescribing] = useState(false)
     const [imageDescription, setImageDescription] = useState(null)
 
     // Search for the Top K similar Bible verses
+    const [isSearching, setIsSearching] = useState(false)
     const [verses, setVerses] = useState(null)
 
     // Image deletion
@@ -44,7 +45,7 @@ function Img2Scripture() {
     // allow drag and drop images
     const handleDragOver = (e) => {
         e.preventDefault()
-        if (!isAnalyzing) setIsDragging(true)
+        if (!isDescribing) setIsDragging(true)
     }
 
     const handleDragLeave = (e) => {
@@ -54,7 +55,7 @@ function Img2Scripture() {
 
     const handleDrop = (e) => {
         e.preventDefault()
-        if (isAnalyzing) {
+        if (isDescribing) {
             return
         }
         setIsDragging(false)
@@ -64,14 +65,13 @@ function Img2Scripture() {
         }
     }
 
-    const analyzeImage = async (e) => {
+    const describeImage = async () => {
         if (!imageFile) {
             return
         }
 
-        setIsAnalyzing(true)
+        setIsDescribing(true)
         setImageDescription(null)
-        setVerses(null)
 
         const formData = new FormData()
         formData.append('image', imageFile)
@@ -82,19 +82,36 @@ function Img2Scripture() {
             const description = descriptionRes.data.description
             setImageDescription(description)
 
+        } catch (err) {
+            setImageDescription(`Error: ${err.message}`)
+        } finally {
+            setIsDescribing(false)
+        }
+    }
+
+    const findVerses = async () => {
+        if (!imageDescription) {
+            return
+        }
+        setIsSearching(true)
+        setVerses(null)
+
+        try {
             // Send description to Embedding Model & Search Top k similar Verses
             const searchRes = await axios.post('http://127.0.0.1:8000/api/search/', {
-                description,
+                description: imageDescription,
                 k: K_VALUE
             })
             setVerses(searchRes.data.results)
 
         } catch (err) {
-            setImageDescription(`Error: ${err.message}`)
+            setVerses([{ book: 'Error', chapter: 0, verse: 0, text: err.message, similarity: 0, rank: 0 }])
         } finally {
-            setIsAnalyzing(false)
+            setIsSearching(false)
         }
     }
+
+
 
     return (
         <div>
@@ -105,7 +122,7 @@ function Img2Scripture() {
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                onClick={(e) => { if (isAnalyzing) e.preventDefault() }}
+                onClick={(e) => { if (isDescribing) e.preventDefault() }}
 
                 style={{
                     position: 'relative',
@@ -116,7 +133,7 @@ function Img2Scripture() {
                     padding: '3rem',
                     textAlign: 'center',
                     color: '#666',
-                    cursor: isAnalyzing ? 'not-allowed' : 'pointer',
+                    cursor: isDescribing ? 'not-allowed' : 'pointer',
 
                 }}
             >
@@ -138,7 +155,7 @@ function Img2Scripture() {
                     />
                 }
 
-                {isAnalyzing && (
+                {isDescribing && (
                     <div
                         style={{
                             position: 'absolute',
@@ -158,15 +175,13 @@ function Img2Scripture() {
 
             </label>
 
-            <button onClick={analyzeImage} disabled={!imageFile || isAnalyzing}>
-                {isAnalyzing ? "Analyzing..." : "Analyze Image"}
+            <button onClick={describeImage} disabled={!imageFile || isDescribing || isSearching}>
+                {isDescribing ? 'Describing...' : 'Describe Image'}
             </button>
 
-            <button onClick={handleRemove} disabled={!imageFile || isAnalyzing}>Delete Image</button>
+            <button onClick={handleRemove} disabled={!imageFile || isDescribing}>Delete Image</button>
 
-
-
-            <h2>Results</h2>
+            <h2>Image Description:</h2>
             <div
                 style={{
                     border: '1px solid #ddd',
@@ -176,22 +191,38 @@ function Img2Scripture() {
                     textAlign: 'center',
                 }}
             >
-                {isAnalyzing && <p>Analyzing image...</p>}
+                {isDescribing && <p>Describing image...</p>}
 
-                {!isAnalyzing && !imageDescription && <p>Text Description & Matching scriptures will appear here</p>}
+                {!isDescribing && !imageDescription && <p>Text Description will appear here</p>}
 
                 {imageDescription && (
                     <div style={{ textAlign: 'left', color: '#ddd' }}>
-                        <h3>Image Description:</h3>
-
                         <p>{imageDescription}</p>
                     </div>
                 )}
+            </div>
+
+            {!verses &&
+                <button onClick={findVerses} disabled={!imageDescription || isDescribing || isSearching}>
+                    {isSearching ? 'Searching...' : 'Find Similar Verses'}
+                </button>
+            }
+
+            <h2>Matching Scripture:</h2>
+            <div
+                style={{
+                    border: '1px solid #ddd',
+                    borderRadius: '8px',
+                    padding: '2rem',
+                    color: '#999',
+                    textAlign: 'center',
+                }}
+            >
+                {!verses && !isSearching && <p>Matching Bible verses will appear here</p>}
+                {imageDescription && isSearching && !verses && <p>Searching the Bible...</p>}
 
                 {verses && (
                     <div style={{ textAlign: 'left', color: '#ddd' }}>
-                        <h3>Matching Scripture:</h3>
-
                         <ul style={{ listStyle: 'none', padding: 0 }}>
                             {verses.map(v => (
                                 <li key={`${v.book}-${v.chapter}-${v.verse}`} style={{ marginBottom: '1rem' }}>
@@ -203,15 +234,7 @@ function Img2Scripture() {
                         </ul>
                     </div>
                 )}
-
-
-                {/* {isAnalyzing
-                    ? 'Analyzing image...'
-                    : imageDescription
-                        ? <p style={{ textAlign: 'left', color: '#ddd' }}>{imageDescription}</p>
-                        : 'Text Description & Matching scriptures will appear here'} */}
             </div>
-
         </div >
     )
 
