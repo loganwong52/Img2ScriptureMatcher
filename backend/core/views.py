@@ -144,7 +144,7 @@ def swap_translation_version(request):
             
             results.append({
                 'book': book,
-                'book_code': book,
+                'book_code': book_code,
                 'chapter': chapter,
                 'verse': verse,
                 'text': text,
@@ -154,7 +154,7 @@ def swap_translation_version(request):
         except Exception:
             results.append({
                 'book': book,
-                'book_code': book,
+                'book_code': book_code,
                 'chapter': chapter,
                 'verse': verse,
                 'text': v.get('text', ''),
