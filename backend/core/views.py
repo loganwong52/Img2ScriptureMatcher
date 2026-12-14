@@ -19,6 +19,7 @@ from .constants import BOOK_NAMES
 OLLAMA_URL = "http://localhost:11434/api/chat"
 VLM_MODEL = "richardyoung/minicpm-v-4.6"
 EMBEDDING_MODEL = "nomic-embed-text"
+COMMUNICATION_MODEL = "llama3.2:3b"
 
 
 @api_view(['POST'])
@@ -171,6 +172,59 @@ def swap_translation_version(request):
 
     return Response({'results': results, 'translation_name': translation_name})
 
+
+@api_view(['POST'])
+def communicate_verses(request):
+    description = request.data.get('description')
+    verses = request.data.get('verses', [])
+
+    if not description or not verses:
+        return Response({'error': 'description and verses required'}, status=400)
+
+    verses_text = ''
+    for v in verses:
+        verses_text.join(
+            f"{v['book']} {v['chapter']}:{v['verse']} — {v['text']}\n"
+        )
+
+    initial_prompt = f"""
+        You are a Bible study assistant. Your task is to identify and explain meaningful connections between a user's uploaded image and five Bible verses retrieved through semantic similarity.
+
+        You will receive an image description and five Bible verses.
+
+        An image was described as:
+        "{description}"
+
+        These Bible verses were retrieved as potentially relevant:
+        {verses_text}
+
+        For each verse:
+        - Display its biblical reference and full text.
+        - Explain how it relates to the image.
+        - Identify any relevant symbolic, thematic, or conceptual connections.
+
+        Present the five verses in order, using clear headings and readable formatting.
+
+        Guidelines:
+        - Only use the provided verses. Never invent or modify biblical quotations or references.
+        - Be thoughtful and insightful when identifying connections.
+        - Distinguish between direct connections and symbolic interpretations.
+        - Do not force connections where relevance is weak.
+        - Do not claim that a verse was specifically written about the depicted image.
+        - Do not interpret similarity rankings as measures of spiritual significance.
+        - Avoid presenting subjective interpretations as definitive biblical teachings.
+
+        Write a warm, respectful response (2-4 short paragraphs) connecting the image description to these verses. Refer to verses by their reference (e.g. "Isaiah 40:11") — do not repeat the full verse text, as it will be displayed separately. Distinguish direct connections from symbolic ones. Do not force weak connections. Do not claim a verse was written about this image.
+
+        Use a warm, thoughtful, respectful, and accessible tone. Your goal is to help users discover connections between everyday imagery and biblical Scripture. Respond in plain prose. No markdown, no headings, no verse quotations.
+    """
+
+    try:
+        res = ollama.chat(model=COMMUNICATION_MODEL, messages=[{'role': 'user', 'content': initial_prompt}])
+        
+        return Response({'interpretation': res['message']['content']})
+    except Exception as e:
+        return Response({'error': str(e)}, status=500)
 
     
 

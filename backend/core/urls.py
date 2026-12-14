@@ -12,4 +12,6 @@ urlpatterns = [
     path('search/', views.search_verses, name='search-verses'),
 
     path('swap-trans-ver/', views.swap_translation_version, name='swap-trans-ver'),
+
+    path('communicate-verses/', views.communicate_verses, name='communicate-verses'),
 ]

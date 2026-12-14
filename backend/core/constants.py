@@ -77,7 +77,6 @@ ENGLISH_TRANSLATIONS = {
     'basicenglish': 'Basic English Bible',
     'douayrheims': 'Douay-Rheims',
     'kjv': 'King James Version',
-    'kjva': 'King James Version with Apocrypha',
     'tyndale': 'William Tyndale Bible (1525/1530)',
     'wb': "Webster's Bible",
     'web': 'World English Bible',

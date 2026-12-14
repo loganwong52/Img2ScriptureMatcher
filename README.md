@@ -14,12 +14,13 @@ Upload an image, and it'll find relevant bible verses that matches what's in the
 
 - Calculating the cosine distance does not take a long time, actually. Only a few seconds. But the VLM generating a text description takes a minute.
 
+6. There's a dropdown menu with some popular Bible translation, and using the GetBible API, it sends the translation I want, verse, chapter, and verse number to swap out the WEB version for a different version.
+
+
 ## TO DO:
 1. Incorporate one final LLM (a 3rd model if anyone is counting) to present the top K most simliar Bible verses to the User in a human readable friendly manner, other than simply listing the 5 Bible verses raw.
 
-2. Create a dropdown menu with some Popular Bible translation, and then use the Bible API to take the verse chapter and verse number to swap out the WEB version for a different version.
-
-3. MOONSHOT IDEA: Functionality to give the User a template where the Bible verse is transposed on top the image, so now the User can edit the text on top of the image like one would in Canva.
+2. MOONSHOT IDEA: Functionality to give the User a template where the Bible verse is transposed on top the image, so now the User can edit the text on top of the image like one would in Canva.
 
 ## Problems:
 1. The image description could be inaccurate. 
