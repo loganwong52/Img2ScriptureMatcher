@@ -12,8 +12,8 @@ function App() {
   return (
     <div style={{ padding: '2rem', fontFamily: 'sans-serif' }}>
       <nav style={{ marginBottom: '1rem', display: 'flex', gap: '1rem' }}>
-        <Link to="/">Home</Link>
-        <Link to="/items">Items</Link>
+        {/* <Link to="/">Home</Link> */}
+        {/* <Link to="/items">Items</Link> */}
       </nav>
 
       <Routes>
