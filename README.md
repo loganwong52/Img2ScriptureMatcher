@@ -19,7 +19,7 @@ Upload an image, and it'll find relevant bible verses that matches what's in the
 
 ## Problems:
 1. The image description could be inaccurate. 
-- For example: I took a photo of a golden calf, but the VLM isn't good/smart enough to notice the golden calf.
+- For example: I took a photo of a golden calf, but the VLM isn't good/smart enough to mention/notice the golden calf as the first thing in its text description.
 
 2. Bad actors can upload inappropriate images... and subsequently, "similar" Bible verses can be misinterpreted. 
 - For example, if I upload an image of a Nazi flag, a verse shows up with "Jesus Christ" in it, so you could wrongly take this as proof that Nazis are related to Jesus Christ... despite the fact that Nazis killed Christians too.
