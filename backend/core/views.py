@@ -14,6 +14,7 @@ import requests
 import ollama
 from pgvector.django import CosineDistance
 from .models import Verse
+from .constants import BOOK_NAMES
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 VLM_MODEL = "richardyoung/minicpm-v-4.6"
@@ -83,28 +84,30 @@ def search_verses(request):
     # Embed the image text description into a 768-dimensional vector
     embedding = ollama.embed(model=EMBEDDING_MODEL, input=description)['embeddings'][0]
 
-    # Create a Django database expression to tell it how to calculate similarity 
+    # Create a Django database expression to tell it how to calculate distance 
     # It hasn't actually calculated anything yet.
-    similarity_expression = CosineDistance('embedding', embedding)
+    distance_expression = CosineDistance('embedding', embedding)
 
     # Get all verses
     all_verses = Verse.objects
     
     # Apply Cosine Distance to ALL Verse AND create a new attribute for each
     # annotate(distance=...) adds the cosine distance as a computed field on each row
-    all_verses_annotated = all_verses.annotate(similarity=similarity_expression)
+    all_verses_annotated = all_verses.annotate(distance=distance_expression)
 
     # smaller distance = more similar
-    top_k_similar_verses = all_verses_annotated.order_by('similarity')[:k]
+    top_k_similar_verses = all_verses_annotated.order_by('distance')[:k]
 
     results = []
-    for v in top_k_similar_verses:
+    for i, v in enumerate(top_k_similar_verses, start=1):
         verse_dict = {
-            'book': v.book,
+            'rank': i,
+            'book': BOOK_NAMES.get(v.book),
+            'book_code': v.book,
             'chapter': v.chapter,
             'verse': v.verse,
             'text': v.text,
-            'similarity': v.similarity,
+            'distance': v.distance,
         }
         results.append(verse_dict)
 

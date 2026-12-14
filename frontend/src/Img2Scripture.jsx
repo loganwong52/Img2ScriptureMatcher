@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 
+const K_VALUE = 5
+
 function Img2Scripture() {
     // Image uploading
     const [imageFile, setImageFile] = useState(null)
@@ -9,12 +11,16 @@ function Img2Scripture() {
 
     // Analyze image
     const [isAnalyzing, setIsAnalyzing] = useState(false)
-    const [results, setResults] = useState(null)
+    const [imageDescription, setImageDescription] = useState(null)
+
+    // Search for the Top K similar Bible verses
+    const [verses, setVerses] = useState(null)
 
     // Image deletion
     const handleRemove = () => {
         setImageFile(null)
-        setResults(null)
+        setImageDescription(null)
+        setVerses(null)
     }
 
     const handleFileChange = (e) => {
@@ -64,17 +70,27 @@ function Img2Scripture() {
         }
 
         setIsAnalyzing(true)
-        setResults(null)
+        setImageDescription(null)
+        setVerses(null)
 
         const formData = new FormData()
         formData.append('image', imageFile)
 
         try {
-            const res = await axios.post('http://127.0.0.1:8000/api/describe/', formData)
-            setResults(res.data.description)
+            // Send image to VLM & get description
+            const descriptionRes = await axios.post('http://127.0.0.1:8000/api/describe/', formData)
+            const description = descriptionRes.data.description
+            setImageDescription(description)
+
+            // Send description to Embedding Model & Search Top k similar Verses
+            const searchRes = await axios.post('http://127.0.0.1:8000/api/search/', {
+                description,
+                k: K_VALUE
+            })
+            setVerses(searchRes.data.results)
 
         } catch (err) {
-            setResults(`Error: ${err.message}`)
+            setImageDescription(`Error: ${err.message}`)
         } finally {
             setIsAnalyzing(false)
         }
@@ -160,21 +176,40 @@ function Img2Scripture() {
                     textAlign: 'center',
                 }}
             >
+                {isAnalyzing && <p>Analyzing image...</p>}
+
+                {!isAnalyzing && !imageDescription && <p>Text Description & Matching scriptures will appear here</p>}
+
+                {imageDescription && (
+                    <div style={{ textAlign: 'left', color: '#ddd' }}>
+                        <h3>Image Description:</h3>
+
+                        <p>{imageDescription}</p>
+                    </div>
+                )}
+
+                {verses && (
+                    <div style={{ textAlign: 'left', color: '#ddd' }}>
+                        <h3>Matching Scripture:</h3>
+
+                        <ul style={{ listStyle: 'none', padding: 0 }}>
+                            {verses.map(v => (
+                                <li key={`${v.book}-${v.chapter}-${v.verse}`} style={{ marginBottom: '1rem' }}>
+                                    <span style={{ color: '#888', marginRight: '0.5rem' }}>{v.rank}.</span>
+                                    <strong>{v.book} {v.chapter}:{v.verse}</strong>
+                                    <p style={{ margin: '0.25rem 0 0' }}>{v.text}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
+
                 {/* {isAnalyzing
                     ? 'Analyzing image...'
-                    : results
-                        ? results.map(r => (
-                            <div key={r.reference} style={{ textAlign: 'left', marginBottom: '1rem' }}>
-                                <strong>{r.reference}</strong>
-                                <p>{r.text}</p>
-                            </div>
-                        ))
-                        : 'Matching scriptures will appear here'} */}
-                {isAnalyzing
-                    ? 'Analyzing image...'
-                    : results
-                        ? <p style={{ textAlign: 'left', color: '#ddd' }}>{results}</p>
-                        : 'Text Description & Matching scriptures will appear here'}
+                    : imageDescription
+                        ? <p style={{ textAlign: 'left', color: '#ddd' }}>{imageDescription}</p>
+                        : 'Text Description & Matching scriptures will appear here'} */}
             </div>
 
         </div >
