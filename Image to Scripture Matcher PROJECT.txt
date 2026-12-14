@@ -110,6 +110,29 @@ Then, I take the text description of the image, and send it from the Minicpm mod
 Then... use cosine similarity to find the top X most similar Bible verses I guess.
 
 
+_____________________________________________
+Phase 3.5: Swap out Bible translation with API
+
+Here's a clever idea that I'm quite pleased with.
+"At the last possible moment"
+The "problem" is with embedding the WEB translation.
+Assuming most translations "keep" semantic meaning consistent with each other, and that embedding can truly capture this...
+If the Cosine Distance gives me the top 5 similar verses in the WEB translation...
+I can simply take that verse's chapter, chapter number, and verse number,
+and plug it into whichever Translation of the Bible,
+and show that to the user.
+
+What a delightfully devilishly clever idea!
+They call me as shrewd as a serpent.
+
+https://bible-api.com/BOOK+CHAPTER:VERSE?translation=ID
+
+Only public-domain/freely-licensed translations are served. KJV, WEB, ASV, BBE, Darby, and a few others work. 
+
+NIV, ESV, NKJV are not available
+
+Rate limit: 15 requests per 30 seconds per IP 
+
 
 ____________________________________________
 Phase 4: Present it nice and tidy to the User:

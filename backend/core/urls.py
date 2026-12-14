@@ -10,4 +10,6 @@ urlpatterns = [
     path('describe/', views.describe_image, name='describe-image'),
 
     path('search/', views.search_verses, name='search-verses'),
+
+    path('swap-trans-ver/', views.swap_translation_version, name='swap-trans-ver'),
 ]

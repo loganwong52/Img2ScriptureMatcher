@@ -114,6 +114,54 @@ def search_verses(request):
     return Response({'results': results})
 
 
+@api_view(['POST'])
+def swap_translation_version(request):
+    translation = request.data.get('translation', 'web')
+    verses = request.data.get('verses', [])
+
+    if not verses:
+        return Response({'error': 'No verses provided'}, status=400)
+
+    results = []
+    for v in verses:
+        book = v.get('book')
+        book_code = v.get('book_code')
+        chapter = v.get('chapter')
+        verse = v.get('verse')
+
+        url = f'https://bible-api.com/{book_code}+{chapter}:{verse}?translation={translation}'
+
+        try:
+            res = requests.get(url, timeout=10)
+            if res.status_code == 200:
+                data = res.json()
+                text = data.get('text', '').strip()
+                translation = data.get('translation_name', translation)
+                
+            else:
+                text = v.get('text', '')
+                translation = 'fallback (API failed)'
+            
+            results.append({
+                'book': book,
+                'book_code': book,
+                'chapter': chapter,
+                'verse': verse,
+                'text': text,
+                'translation': translation,
+            })
+
+        except Exception:
+            results.append({
+                'book': book,
+                'book_code': book,
+                'chapter': chapter,
+                'verse': verse,
+                'text': v.get('text', ''),
+                'translation': 'fallback (network error)',
+            })
+
+    return Response({'results': results, 'translation': translation})
 
 
     
