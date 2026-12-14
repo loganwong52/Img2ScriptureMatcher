@@ -17,6 +17,10 @@ function Img2Scripture() {
     const [isSearching, setIsSearching] = useState(false)
     const [verses, setVerses] = useState(null)
 
+    // Swap Translation Version
+    const [translation, setTranslation] = useState('web')
+    const [swappedVerses, setSwappedVerses] = useState(null)
+
     // Image deletion
     const handleRemove = () => {
         setImageFile(null)
@@ -100,6 +104,7 @@ function Img2Scripture() {
         }
         setIsSearching(true)
         setVerses(null)
+        setSwappedVerses(null)
 
         try {
             // Send description to Embedding Model & Search Top k similar Verses
@@ -116,7 +121,26 @@ function Img2Scripture() {
         }
     }
 
+    const changeTranslation = async (newTranslation) => {
+        setTranslation(newTranslation)
+        if (!verses) {
+            return
+        }
 
+        try {
+            const res = await axios.post('http://127.0.0.1:8000/api/swap-trans-ver/', {
+                translation: newTranslation,
+                verses: verses,
+            })
+            console.log('swap response:', res.data)
+            setSwappedVerses(res.data.results)
+
+        } catch (err) {
+            console.error(err)
+        }
+    }
+
+    const displayVerses = swappedVerses || verses
 
     return (
         <div>
@@ -223,13 +247,25 @@ function Img2Scripture() {
                     textAlign: 'center',
                 }}
             >
-                {!verses && !isSearching && <p>Matching Bible verses will appear here</p>}
-                {imageDescription && isSearching && !verses && <p>Searching the Bible...</p>}
+                {!displayVerses && !isSearching && <p>Matching Bible verses will appear here</p>}
+                {imageDescription && isSearching && !displayVerses && <p>Searching the Bible...</p>}
 
-                {verses && (
+                {displayVerses &&
+                    <select id="translation-dropdown" value={translation} onChange={(e) => changeTranslation(e.target.value)}>
+                        <option value="asv">American Standard Version</option>
+                        <option value="bsb">Berean Standard Bible</option>
+                        <option value="bbe">Bible in Basic English</option>
+                        <option value="darby">Darby Bible</option>
+                        <option value="dra">Douay-Rheims 1899</option>
+                        <option value="kjv">King James Version</option>
+                        <option value="web">World English Bible</option>
+                    </select>
+                }
+
+                {displayVerses && (
                     <div style={{ textAlign: 'left', color: '#ddd' }}>
                         <ul style={{ listStyle: 'none', padding: 0 }}>
-                            {verses.map(v => (
+                            {displayVerses.map(v => (
                                 <li key={`${v.book}-${v.chapter}-${v.verse}`} style={{ marginBottom: '1rem' }}>
                                     <span style={{ color: '#888', marginRight: '0.5rem' }}>{v.rank}.</span>
                                     <strong>{v.book} {v.chapter}:{v.verse}</strong>

@@ -70,3 +70,18 @@ BOOK_NAMES = {
     'JUD': 'Jude', 
     'REV': 'Revelation'
 }
+
+ENGLISH_TRANSLATIONS = {
+    'akjv': 'American King James Version',
+    'asv': 'American Standard Version',
+    'basicenglish': 'Basic English Bible',
+    'douayrheims': 'Douay-Rheims',
+    'kjv': 'King James Version',
+    'kjva': 'King James Version with Apocrypha',
+    'tyndale': 'William Tyndale Bible (1525/1530)',
+    'wb': "Webster's Bible",
+    'web': 'World English Bible',
+    'weymouth': 'Weymouth New Testament',
+    'wycliffe': 'John Wycliffe Bible (c.1395)',
+    'ylt': "Young's Literal Translation",
+}

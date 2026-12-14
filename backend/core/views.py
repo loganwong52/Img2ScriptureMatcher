@@ -123,36 +123,44 @@ def swap_translation_version(request):
         return Response({'error': 'No verses provided'}, status=400)
 
     results = []
+    translation_name = translation
     for v in verses:
+        rank = v.get('rank')
         book = v.get('book')
         book_code = v.get('book_code')
         chapter = v.get('chapter')
         verse = v.get('verse')
 
-        url = f'https://bible-api.com/{book_code}+{chapter}:{verse}?translation={translation}'
+        url = f'https://query.getbible.net/v2/{translation}/{book}{chapter}:{verse}'
 
         try:
             res = requests.get(url, timeout=10)
             if res.status_code == 200:
                 data = res.json()
-                text = data.get('text', '').strip()
-                translation = data.get('translation_name', translation)
+
+                # response is keyed by chapter
+                chapter_data = next(iter(data.values()))
+                verse_data = chapter_data['verses'][0]
+                text = verse_data['text']
+                translation_name = chapter_data.get('translation', translation)
                 
             else:
                 text = v.get('text', '')
-                translation = 'fallback (API failed)'
+                translation_name = 'fallback (API failed)'
             
             results.append({
+                'rank': rank,
                 'book': book,
                 'book_code': book_code,
                 'chapter': chapter,
                 'verse': verse,
                 'text': text,
-                'translation': translation,
+                'translation': translation_name,
             })
 
         except Exception:
             results.append({
+                'rank': rank,
                 'book': book,
                 'book_code': book_code,
                 'chapter': chapter,
@@ -161,7 +169,7 @@ def swap_translation_version(request):
                 'translation': 'fallback (network error)',
             })
 
-    return Response({'results': results, 'translation': translation})
+    return Response({'results': results, 'translation_name': translation_name})
 
 
     
