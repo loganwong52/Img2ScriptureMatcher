@@ -8,4 +8,6 @@ urlpatterns = [
     path('items/<int:pk>/', views.item_detail, name='item-detail'),
 
     path('describe/', views.describe_image, name='describe-image'),
+
+    path('search/', views.search_verses, name='search-verses'),
 ]

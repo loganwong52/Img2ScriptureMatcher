@@ -10,8 +10,15 @@ from rest_framework import status
 import base64
 import requests
 
+# for embedding image text description & search for similar verses in DB
+import ollama
+from pgvector.django import CosineDistance
+from .models import Verse
+
 OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL = "richardyoung/minicpm-v-4.6"
+VLM_MODEL = "richardyoung/minicpm-v-4.6"
+EMBEDDING_MODEL = "nomic-embed-text"
+
 
 @api_view(['POST'])
 @parser_classes([MultiPartParser])
@@ -28,7 +35,7 @@ def describe_image(request):
     img_b64 = base64.b64encode(image.read()).decode('utf-8')
 
     json_dict = {
-        'model': MODEL,
+        'model': VLM_MODEL,
         'messages':[{
             'role': 'user',
             'content': 'Describe this image in detail.',
@@ -57,6 +64,53 @@ def describe_image(request):
         return Response({'error': 'Ollama timed out'}, status=504)
     except Exception as e:
         return Response({'error': str(e)}, status=500)
+
+
+"""
+Calculate the distances btwn the image text description vector & ALL Verses in database (31103)
+THEN: sort CLOSEST to FARTHEST 
+FINALLY: get the closest k matches
+"""
+@api_view(['POST'])
+def search_verses(request):
+    description = request.data.get('description')
+    if not description:
+        return Response({'error': 'No description provided'}, status=400)
+
+    # k = How many similar vectors aka verses to find
+    k = int(request.data.get('k', 10))
+
+    # Embed the image text description into a 768-dimensional vector
+    embedding = ollama.embed(model=EMBEDDING_MODEL, input=description)['embeddings'][0]
+
+    # Create a Django database expression to tell it how to calculate similarity 
+    # It hasn't actually calculated anything yet.
+    similarity_expression = CosineDistance('embedding', embedding)
+
+    # Get all verses
+    all_verses = Verse.objects
+    
+    # Apply Cosine Distance to ALL Verse AND create a new attribute for each
+    # annotate(distance=...) adds the cosine distance as a computed field on each row
+    all_verses_annotated = all_verses.annotate(similarity=similarity_expression)
+
+    # smaller distance = more similar
+    top_k_similar_verses = all_verses_annotated.order_by('similarity')[:k]
+
+    results = []
+    for v in top_k_similar_verses:
+        verse_dict = {
+            'book': v.book,
+            'chapter': v.chapter,
+            'verse': v.verse,
+            'text': v.text,
+            'similarity': v.similarity,
+        }
+        results.append(verse_dict)
+
+    return Response({'results': results})
+
+
 
 
     
