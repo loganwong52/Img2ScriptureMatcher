@@ -132,7 +132,7 @@ function Img2Scripture() {
                 translation: newTranslation,
                 verses: verses,
             })
-            console.log('swap response:', res.data)
+            // console.log('swap response:', res.data)
             setSwappedVerses(res.data.results)
 
         } catch (err) {
@@ -252,13 +252,17 @@ function Img2Scripture() {
 
                 {displayVerses &&
                     <select id="translation-dropdown" value={translation} onChange={(e) => changeTranslation(e.target.value)}>
+                        <option value="akjv">American King James Version</option>
                         <option value="asv">American Standard Version</option>
-                        <option value="bsb">Berean Standard Bible</option>
-                        <option value="bbe">Bible in Basic English</option>
-                        <option value="darby">Darby Bible</option>
-                        <option value="dra">Douay-Rheims 1899</option>
+                        <option value="basicenglish">Basic English Bible</option>
+                        <option value="douayrheims">Douay-Rheims</option>
                         <option value="kjv">King James Version</option>
-                        <option value="web">World English Bible</option>
+                        <option value="tyndale">Tyndale Bible</option>
+                        <option value="wb">Webster's Bible</option>
+                        <option value="weymouth">Weymouth New Testament</option>
+                        <option value="web">World English Bible (default)</option>
+                        <option value="wycliffe">Wycliffe Bible</option>
+                        <option value="ylt">Young's Literal Translation</option>
                     </select>
                 }
 
