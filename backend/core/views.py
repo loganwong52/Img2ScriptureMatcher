@@ -16,12 +16,15 @@ from pgvector.django import CosineDistance
 from .models import Verse
 from .constants import BOOK_NAMES
 
+# GLOBAL CONSTANTS
 OLLAMA_URL = "http://localhost:11434/api/chat"
 VLM_MODEL = "richardyoung/minicpm-v-4.6"
 EMBEDDING_MODEL = "nomic-embed-text"
 COMMUNICATION_MODEL = "llama3.2:3b"
 
-
+# API endpoint for VLM model
+# Request: image
+# Response: text description of image 
 @api_view(['POST'])
 @parser_classes([MultiPartParser])
 def describe_image(request):
@@ -68,6 +71,9 @@ def describe_image(request):
         return Response({'error': str(e)}, status=500)
 
 
+# API endpoint to embed image text description & search Vector Database 
+# Request: image text description to embed into a high-dimensional vector
+# Response: similar Bible verses to the image text description
 """
 Calculate the distances btwn the image text description vector & ALL Verses in database (31103)
 THEN: sort CLOSEST to FARTHEST 
@@ -115,6 +121,9 @@ def search_verses(request):
     return Response({'results': results})
 
 
+# API endpoint to get a different Bible translation version 
+# Request: the different translation you want & the K_VALUE Bible verses with their rank, book, book_code, chapter, verse
+# Response: K_VALUE Bible verses in the different translation you wanted
 @api_view(['POST'])
 def swap_translation_version(request):
     translation = request.data.get('translation', 'web')
@@ -173,6 +182,9 @@ def swap_translation_version(request):
     return Response({'results': results, 'translation_name': translation_name})
 
 
+# API endpoint to make the LLM explain how the Bible verses relate to the image
+# Request: image text description & list of K_VALUES Bible verses
+# Response: K_VALUE short paragraphs
 @api_view(['POST'])
 def communicate_verses(request):
     description = request.data.get('description')
@@ -236,12 +248,12 @@ def communicate_verses(request):
     except Exception as e:
         return Response({'error': str(e)}, status=500)
 
-    
 
+# Below are some functions I made to practice full stack development in general before I started the actual project
+##########################################################################################################
 @api_view(['GET'])
 def ping(request):
     return Response({"message": "pong"})
-
 
 # in-memory "database"
 items = [

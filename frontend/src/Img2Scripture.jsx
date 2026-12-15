@@ -136,7 +136,7 @@ function Img2Scripture() {
         }
 
         try {
-            // Send the K_VALUE verses with their chapter, chapter #, and verse # to the GetBible API to get another translation for these verses 
+            // Send the K_VALUE verses with their book, chapter #, and verse # to the GetBible API to get another translation for these verses 
             const res = await axios.post('http://127.0.0.1:8000/api/swap-trans-ver/', {
                 translation: newTranslation,
                 verses: verses,
