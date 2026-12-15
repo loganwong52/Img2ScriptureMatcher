@@ -41,3 +41,8 @@ Upload an image, and it'll find relevant bible verses that matches what's in the
 1. VLM model: MiniCPM-V 4.6
 2. Embedding model: nomic-embed-text
 3. Communication model: llama3.2:3b
+
+## How to run the app
+1. Open a terminal, cd to backend. Run python manage.py runserver
+2. Open a 2nd terminal, cd to frontend. Run npm run dev
+3. In a browser, open  http://127.0.0.1:8000/
