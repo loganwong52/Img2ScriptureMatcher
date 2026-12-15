@@ -26,19 +26,7 @@ function Img2Scripture() {
     const [interpretation, setInterpretation] = useState(null)
     const [isInterpreting, setIsInterpreting] = useState(false)
 
-    // Image deletion
-    const handleRemove = () => {
-        setImageFile(null)
-        setImageDescription(null)
-        setVerses(null)
-    }
-
-    const handleFileChange = (e) => {
-        setImageFile(e.target.files[0])
-        setImageDescription(null)
-        setVerses(null)
-    }
-
+    // Whn you upload an image in general
     useEffect(() => {
         // if no image uploaded
         if (!imageFile) {
@@ -53,17 +41,29 @@ function Img2Scripture() {
         return () => URL.revokeObjectURL(url)
     }, [imageFile])
 
-    // allow drag and drop images
+    // When you upload a second, different image
+    const handleFileChange = (e) => {
+        setImageFile(e.target.files[0])
+        setImageDescription(null)
+        setVerses(null)
+    }
+
+    // Image deletion
+    const handleRemove = () => {
+        setImageFile(null)
+        setImageDescription(null)
+        setVerses(null)
+    }
+
+    // Allow drag & drop images
     const handleDragOver = (e) => {
         e.preventDefault()
         if (!isDescribing) setIsDragging(true)
     }
-
     const handleDragLeave = (e) => {
         e.preventDefault()
         setIsDragging(false)
     }
-
     const handleDrop = (e) => {
         e.preventDefault()
         if (isDescribing) {
@@ -78,6 +78,7 @@ function Img2Scripture() {
         }
     }
 
+    // Called when you click the "Describe Image" button
     const describeImage = async () => {
         if (!imageFile) {
             return
@@ -103,6 +104,7 @@ function Img2Scripture() {
         }
     }
 
+    // Called when you click the "Find Similar Verses" button
     const findVerses = async () => {
         if (!imageDescription) {
             return
@@ -126,6 +128,7 @@ function Img2Scripture() {
         }
     }
 
+    // Called when you use the Dropdown menu to select the Bible translation version you want to read 
     const changeTranslation = async (newTranslation) => {
         setTranslation(newTranslation)
         if (!verses) {
@@ -133,6 +136,7 @@ function Img2Scripture() {
         }
 
         try {
+            // Send the K_VALUE verses with their chapter, chapter #, and verse # to the GetBible API to get another translation for these verses 
             const res = await axios.post('http://127.0.0.1:8000/api/swap-trans-ver/', {
                 translation: newTranslation,
                 verses: verses,
@@ -147,6 +151,7 @@ function Img2Scripture() {
 
     const displayVerses = swappedVerses || verses
 
+    // Called when you click the "Understand Verses" button
     const communicateVerses = async () => {
         if (!imageDescription || !verses) return
         setIsInterpreting(true)
@@ -154,6 +159,7 @@ function Img2Scripture() {
 
         try {
             console.log('sending verses:', verses)
+            // Send image text description & K_VALUE verses to an LLM to get K_VALUE paragraphs explaining how the verses relate to the image
             const res = await axios.post('http://127.0.0.1:8000/api/communicate-verses/', {
                 description: imageDescription,
                 verses: verses,
@@ -169,177 +175,188 @@ function Img2Scripture() {
     return (
         <div>
             <h1>Image to Scripture Matcher</h1>
-            <p>Click below to upload an image, or drag and drop an image, to find matching scripture</p>
 
-            <label
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                onClick={(e) => { if (isDescribing) e.preventDefault() }}
+            {/* Image Upload Section */}
+            <div>
+                <p>Click below to upload an image, or drag and drop an image, to find matching scripture</p>
 
-                style={{
-                    position: 'relative',
-                    display: 'block',
-                    border: isDragging ? '2px dashed #4a90d9' : '2px dashed #999',
-                    background: isDragging ? '#eef5ff' : 'transparent',
-                    borderRadius: '8px',
-                    padding: '3rem',
-                    textAlign: 'center',
-                    color: '#666',
-                    cursor: isDescribing ? 'not-allowed' : 'pointer',
+                <label
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    onClick={(e) => { if (isDescribing) e.preventDefault() }}
 
-                }}
-            >
+                    style={{
+                        position: 'relative',
+                        display: 'block',
+                        border: isDragging ? '2px dashed #4a90d9' : '2px dashed #999',
+                        background: isDragging ? '#eef5ff' : 'transparent',
+                        borderRadius: '8px',
+                        padding: '3rem',
+                        textAlign: 'center',
+                        color: '#666',
+                        cursor: isDescribing ? 'not-allowed' : 'pointer',
 
-                {imageFile ? <p>Selected: {imageFile.name}</p> : 'Click to upload an image'}
-                <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    style={{ display: 'none' }}
-                />
+                    }}
+                >
 
-                {/* Once an image's been uploaded, display it & its name */}
-                {previewURL &&
-                    <img
-                        src={previewURL}
-                        alt={`Preview of ${imageFile?.name ?? 'image'}`}
-                        style={{ maxWidth: '300px', marginTop: '1rem', borderRadius: '8px' }}
+                    {imageFile ? <p>Selected: {imageFile.name}</p> : 'Click to upload an image'}
+                    <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        style={{ display: 'none' }}
                     />
-                }
 
-                {isDescribing && (
-                    <div
-                        style={{
-                            position: 'absolute',
-                            inset: 0,
-                            background: 'rgba(255, 255, 255, 0.7)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: '8px',
-                            fontWeight: 'bold',
-                            color: '#333',
-                        }}
-                    >
-                        Analyzing...
-                    </div>
-                )}
+                    {/* Once an image's been uploaded, display it & its name */}
+                    {previewURL &&
+                        <img
+                            src={previewURL}
+                            alt={`Preview of ${imageFile?.name ?? 'image'}`}
+                            style={{ maxWidth: '300px', marginTop: '1rem', borderRadius: '8px' }}
+                        />
+                    }
 
-            </label>
-
-            <button onClick={describeImage} disabled={!imageFile || isDescribing || isSearching}>
-                {isDescribing ? 'Describing...' : 'Describe Image'}
-            </button>
-
-            <button onClick={handleRemove} disabled={!imageFile || isDescribing}>Delete Image</button>
-
-            <h2>Image Description:</h2>
-            <div
-                style={{
-                    border: '1px solid #ddd',
-                    borderRadius: '8px',
-                    padding: '2rem',
-                    color: '#999',
-                    textAlign: 'center',
-                }}
-            >
-                {isDescribing && <p>Describing image...</p>}
-
-                {!isDescribing && !imageDescription && <p>Text Description will appear here</p>}
-
-                {imageDescription && (
-                    <div style={{ textAlign: 'left', color: '#ddd' }}>
-                        <p>{imageDescription}</p>
-                    </div>
-                )}
-            </div>
-
-            {!verses &&
-                <button onClick={findVerses} disabled={!imageDescription || isDescribing || isSearching}>
-                    {isSearching ? 'Searching...' : 'Find Similar Verses'}
-                </button>
-            }
-
-            <h2>Matching Scripture:</h2>
-            <div
-                style={{
-                    border: '1px solid #ddd',
-                    borderRadius: '8px',
-                    padding: '2rem',
-                    color: '#999',
-                    textAlign: 'center',
-                }}
-            >
-                {!displayVerses && !isSearching && <p>Matching Bible verses will appear here</p>}
-                {imageDescription && isSearching && !displayVerses && <p>Searching the Bible...</p>}
-
-                {displayVerses &&
-                    <select id="translation-dropdown" value={translation} onChange={(e) => changeTranslation(e.target.value)}>
-                        <option value="akjv">American King James Version</option>
-                        <option value="asv">American Standard Version</option>
-                        <option value="basicenglish">Basic English Bible</option>
-                        <option value="douayrheims">Douay-Rheims</option>
-                        <option value="kjv">King James Version</option>
-                        <option value="tyndale">Tyndale Bible</option>
-                        <option value="wb">Webster's Bible</option>
-                        <option value="weymouth">Weymouth New Testament</option>
-                        <option value="web">World English Bible (default)</option>
-                        <option value="wycliffe">Wycliffe Bible</option>
-                        <option value="ylt">Young's Literal Translation</option>
-                    </select>
-                }
-
-                {displayVerses && (
-                    <div style={{ textAlign: 'left', color: '#ddd' }}>
-                        <ul style={{ listStyle: 'none', padding: 0 }}>
-                            {displayVerses.map(v => (
-                                <li key={`${v.book}-${v.chapter}-${v.verse}`} style={{ marginBottom: '1rem' }}>
-                                    <span style={{ color: '#888', marginRight: '0.5rem' }}>{v.rank}.</span>
-                                    <strong>{v.book} {v.chapter}:{v.verse}</strong>
-                                    <p style={{ margin: '0.25rem 0 0' }}>{v.text}</p>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
-            </div>
-
-
-            <h2>What does this mean?</h2>
-            <button
-                onClick={communicateVerses}
-                disabled={!verses || isInterpreting} //|| !!interpretation}
-            >
-                {isInterpreting ? 'Generating explanation...' : 'Understand Verses'}
-            </button>
-            <div
-                style={{
-                    border: '1px solid #ddd',
-                    borderRadius: '8px',
-                    padding: '2rem',
-                    color: '#999',
-                    textAlign: 'center',
-                }}
-            >
-                {isInterpreting && <p>Loading explanation...</p>}
-
-                {!isInterpreting && !interpretation && <p>LLM generated explanation will appear here</p>}
-
-                {interpretation && (
-                    <div style={{ textAlign: 'left', color: '#ddd', marginTop: '1rem', lineHeight: '1.6' }}>
-                        <ReactMarkdown
-                            components={{
-                                p: ({ children }) => <p style={{ margin: '0.75rem 0' }}>{children}</p>,
+                    {isDescribing && (
+                        <div
+                            style={{
+                                position: 'absolute',
+                                inset: 0,
+                                background: 'rgba(255, 255, 255, 0.7)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                borderRadius: '8px',
+                                fontWeight: 'bold',
+                                color: '#333',
                             }}
-                        >{interpretation}</ReactMarkdown>
-                    </div>
-                )}
+                        >
+                            Analyzing...
+                        </div>
+                    )}
+
+                </label>
+
+                <button onClick={describeImage} disabled={!imageFile || isDescribing || isSearching}>
+                    {isDescribing ? 'Describing...' : 'Describe Image'}
+                </button>
+
+                <button onClick={handleRemove} disabled={!imageFile || isDescribing}>Delete Image</button>
+            </div>
+
+            {/* Image Text Description Section */}
+            <div>
+                <h2>Image Description:</h2>
+                <div
+                    style={{
+                        border: '1px solid #ddd',
+                        borderRadius: '8px',
+                        padding: '2rem',
+                        color: '#999',
+                        textAlign: 'center',
+                    }}
+                >
+                    {isDescribing && <p>Describing image...</p>}
+
+                    {!isDescribing && !imageDescription && <p>Text Description will appear here</p>}
+
+                    {imageDescription && (
+                        <div style={{ textAlign: 'left', color: '#ddd' }}>
+                            <p>{imageDescription}</p>
+                        </div>
+                    )}
+                </div>
+
+                {!verses &&
+                    <button onClick={findVerses} disabled={!imageDescription || isDescribing || isSearching}>
+                        {isSearching ? 'Searching...' : 'Find Similar Verses'}
+                    </button>
+                }
+            </div>
+
+            {/* Find Scripture Section */}
+            <div>
+                <h2>Match Scripture:</h2>
+                <div
+                    style={{
+                        border: '1px solid #ddd',
+                        borderRadius: '8px',
+                        padding: '2rem',
+                        color: '#999',
+                        textAlign: 'center',
+                    }}
+                >
+                    {!displayVerses && !isSearching && <p>Relevant Bible verses will appear here</p>}
+                    {imageDescription && isSearching && !displayVerses && <p>Searching the Bible...</p>}
+
+                    {displayVerses &&
+                        <select id="translation-dropdown" value={translation} onChange={(e) => changeTranslation(e.target.value)}>
+                            <option value="akjv">American King James Version</option>
+                            <option value="asv">American Standard Version</option>
+                            <option value="basicenglish">Basic English Bible</option>
+                            <option value="douayrheims">Douay-Rheims</option>
+                            <option value="kjv">King James Version</option>
+                            <option value="tyndale">Tyndale Bible</option>
+                            <option value="wb">Webster's Bible</option>
+                            <option value="weymouth">Weymouth New Testament</option>
+                            <option value="web">World English Bible (default)</option>
+                            <option value="wycliffe">Wycliffe Bible</option>
+                            <option value="ylt">Young's Literal Translation</option>
+                        </select>
+                    }
+
+                    {displayVerses && (
+                        <div style={{ textAlign: 'left', color: '#ddd' }}>
+                            <ul style={{ listStyle: 'none', padding: 0 }}>
+                                {displayVerses.map(v => (
+                                    <li key={`${v.book}-${v.chapter}-${v.verse}`} style={{ marginBottom: '1rem' }}>
+                                        <span style={{ color: '#888', marginRight: '0.5rem' }}>{v.rank}.</span>
+                                        <strong>{v.book} {v.chapter}:{v.verse}</strong>
+                                        <p style={{ margin: '0.25rem 0 0' }}>{v.text}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Explain Scripture Section */}
+            <div>
+                <h2>What does this mean?</h2>
+                <button
+                    onClick={communicateVerses}
+                    disabled={!verses || isInterpreting} //|| !!interpretation}
+                >
+                    {isInterpreting ? 'Generating explanation...' : 'Understand Verses'}
+                </button>
+                <div
+                    style={{
+                        border: '1px solid #ddd',
+                        borderRadius: '8px',
+                        padding: '2rem',
+                        color: '#999',
+                        textAlign: 'center',
+                    }}
+                >
+                    {isInterpreting && <p>Loading explanation...</p>}
+
+                    {!isInterpreting && !interpretation && <p>LLM generated explanation will appear here</p>}
+
+                    {interpretation && (
+                        <div style={{ textAlign: 'left', color: '#ddd', marginTop: '1rem', lineHeight: '1.6' }}>
+                            <ReactMarkdown
+                                components={{
+                                    p: ({ children }) => <p style={{ margin: '0.75rem 0' }}>{children}</p>,
+                                }}
+                            >{interpretation}</ReactMarkdown>
+                        </div>
+                    )}
+                </div>
             </div>
 
         </div >
     )
-
 }
 
 export default Img2Scripture
